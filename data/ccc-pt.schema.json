@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ccc-pt.schema.json",
+  "title": "Catecismo da Igreja Católica — Corpus Local/Externo (pt-BR)",
+  "description": "Contrato de dados para conectar o texto oficial do Catecismo da Igreja Católica (parágrafos §§ 1–2865 e documentos pontifícios introdutórios) ao aplicativo Catecismo 365. O aplicativo também aceita mapa simples {\"1\": \"texto\"} ou array [{\"number\": 1, \"text\": \"...\"}].",
+  "type": "object",
+  "required": ["meta", "paragraphs"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "language", "hasFullText"],
+      "properties": {
+        "title": { "type": "string" },
+        "language": { "type": "string", "example": "pt-BR" },
+        "edition": { "type": "string" },
+        "source": { "type": "string" },
+        "licenseNotice": { "type": "string" },
+        "hasFullText": { "type": "boolean" },
+        "instructions": { "type": "string" }
+      }
+    },
+    "documents": {
+      "type": "object",
+      "description": "Documentos pontifícios introdutórios não numerados na série §§ 1–2865 (Dias 1 e 2).",
+      "properties": {
+        "fidei-depositum": { "$ref": "#/$defs/introDocument" },
+        "laetamur-magnopere": { "$ref": "#/$defs/introDocument" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/introDocument" }
+    },
+    "paragraphs": {
+      "type": "object",
+      "description": "Mapa indexado pelo número do parágrafo em string (\"1\" a \"2865\").",
+      "propertyNames": {
+        "pattern": "^([1-9]|[1-9][0-9]{1,2}|1[0-9]{3}|2[0-7][0-9]{2}|28[0-5][0-9]|286[0-5])$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "number": { "type": "integer", "minimum": 1, "maximum": 2865 },
+              "heading": { "type": "string" },
+              "text": { "type": "string", "minLength": 1 },
+              "footnotes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "crossReferences": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 2865 }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "introDocument": {
+      "type": "object",
+      "required": ["title", "paragraphs"],
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string" },
+        "officialUrl": { "type": "string", "format": "uri" },
+        "paragraphs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

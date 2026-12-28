@@ -1,0 +1,21 @@
+{
+  "name": "catecismo-365",
+  "version": "2.1.0",
+  "description": "Aplicação web estática (file://, servidor local e GitHub Pages PWA) para o plano anual do Catecismo da Igreja Católica (365 dias · texto oficial do Vaticano §§ 1–2865), Brasão Oficial da Cidade do Vaticano, cores Amarelo/Âmbar, Login Google OIDC (RS256) e segurança blindada.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "fetch-vatican": "node scripts/fetch-vatican-ccc.mjs",
+    "verify-vatican": "node scripts/fetch-vatican-ccc.mjs --verify",
+    "assets": "node scripts/generate-vatican-assets.mjs",
+    "generate": "node scripts/generate-plan.mjs && node scripts/build-bundle.mjs",
+    "bundle": "node scripts/build-bundle.mjs",
+    "validate": "node scripts/generate-plan.mjs --check && node scripts/fetch-vatican-ccc.mjs --verify && node scripts/build-bundle.mjs --check",
+    "test": "node --test tests/plan-and-app.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "build": "node scripts/generate-plan.mjs --check && node scripts/fetch-vatican-ccc.mjs --verify && node scripts/build-bundle.mjs --check && node --test tests/plan-and-app.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

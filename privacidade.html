@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="catechism">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#C85000" />
+  <title>Política de Privacidade &amp; Segurança — Catecismo 365</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/vatican-coat-of-arms.svg?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/vatican-favicon-32.png?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/vatican-favicon-16.png?v=vatican-2026" />
+  <link rel="shortcut icon" type="image/x-icon" href="./vatican-favicon.ico?v=vatican-2026" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="main-stage privacy-stage">
+    <header class="page-header">
+      <div class="kicker">Transparência, LGPD &amp; Segurança da Informação</div>
+      <h1 class="page-title">Privacidade e Proteção de Dados — Catecismo 365</h1>
+      <p class="page-sub">Como protegemos sua conta Google, suas anotações espirituais e a integridade do texto oficial do Catecismo.</p>
+    </header>
+
+    <article class="card card-elevated privacy-card">
+      <h2 class="card-title">1. Arquitetura Estática e Zero Rastreadores</h2>
+      <p>O <strong>Catecismo 365</strong> é uma aplicação web 100% estática hospedada no GitHub Pages. Não utilizamos cookies publicitários, pixels de rastreamento, scripts de telemetria de terceiros ou venda de dados.</p>
+
+      <h2 class="card-title">2. Login com Conta Google (OAuth 2.0 / OIDC)</h2>
+      <p>Quando você opta por entrar com sua <strong>Conta Google</strong> via Google Identity Services, utilizamos exclusivamente os dados básicos do token OIDC verificado criptograficamente (RS256): identificador único (<code>sub</code>), nome, e-mail verificado e URL de foto oficial (<code>*.googleusercontent.com</code>).</p>
+      <p>Esse identificador vincula seu progresso (dias concluídos, sequência, favoritos, parágrafos marcados, preferências visuais e anotações pessoais) em um perfil isolado no navegador (<code>localStorage</code>), separado de visitantes e de outras contas no mesmo dispositivo.</p>
+
+      <h2 class="card-title">3. Segurança da Informação Aplicada</h2>
+      <ul>
+        <li><strong>Content-Security-Policy (CSP) estrita:</strong> bloqueia scripts inline e execução dinâmica insegura (<code>eval</code>), permitindo apenas origens oficiais do aplicativo e da autenticação Google.</li>
+        <li><strong>Validação criptográfica JWT RS256:</strong> o token retornado pelo Google é validado no navegador contra as chaves públicas oficiais (JWKS) do Google via Web Crypto API.</li>
+        <li><strong>Integridade SHA-256 do Catecismo:</strong> o texto integral oficial em português da Santa Sé (<code>vatican.va</code>) é embutido de forma imutável e auditado por hash criptográfico SHA-256.</li>
+        <li><strong>Backup JSON sanitizado e assinado:</strong> importações passam por limite máximo de 2 MB, proteção contra <em>prototype pollution</em> (<code>__proto__</code>, <code>constructor</code>, <code>prototype</code>) e validação de integridade SHA-256.</li>
+      </ul>
+
+      <h2 class="card-title">4. Controle Total dos Seus Dados (LGPD)</h2>
+      <p>Você pode exportar todos os seus dados em JSON a qualquer momento, revogar sua sessão Google em um clique ou apagar definitivamente seus dados locais na aba <strong>Conta, Leitura &amp; Segurança</strong>.</p>
+
+      <div class="privacy-actions">
+        <a class="btn btn-primary" href="./index.html">← Voltar ao Catecismo 365</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

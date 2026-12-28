@@ -1,0 +1,15 @@
+{
+  "source": "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html",
+  "licenseNotice": "Copyright © Libreria Editrice Vaticana — Arquivo Oficial da Santa Sé (vatican.va)",
+  "paragraphCount": 2865,
+  "documents": {
+    "fidei-depositum": 39,
+    "laetamur-magnopere": 15
+  },
+  "totalChars": 1262630,
+  "sha256": "c628a6a03e4794aae74b5dc862ee57745cd50ea43b779615580dfd2a9ea28405",
+  "verifiedAt": "2026-12-26T14:53:15.548Z",
+  "sourceAuditNotes": [
+    "Vatican.va (p3s2cap2_2196-2557_po.html): rótulo digitado como \"1439.\" entre §§ 2438 e 2440 corrigido para § 2439."
+  ]
+}

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="catechism">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; img-src 'self' data: https://*.googleusercontent.com https://*.ggpht.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.hf.co https://*.huggingface.co; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#D9A326" />
+  <meta name="description" content="Catecismo 365 — Plano anual oficial do Catecismo da Igreja Católica (365 dias · 12 meses · texto oficial em português do Vaticano §§ 1–2865), com Brasão Oficial da Cidade do Vaticano, Voz Humanizada IA Neural (Faber HD), Ofensiva Diária, Conquistas e Login Google." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Catecismo 365" />
+  <title>Catecismo 365 — Catecismo da Igreja Católica em 1 Ano</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/vatican-coat-of-arms.svg?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/vatican-favicon-32.png?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/vatican-favicon-16.png?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/vatican-favicon-64.png?v=vatican-2026" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/vatican-icon-192.png?v=vatican-2026" />
+  <link rel="shortcut icon" type="image/x-icon" href="./vatican-favicon.ico?v=vatican-2026" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/vatican-icon-192.png?v=vatican-2026" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir direto para a leitura do dia</a>
+
+  <div class="reading-scroll-progress" aria-hidden="true">
+    <div id="scroll-progress-bar" class="reading-scroll-progress-bar"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Barra Lateral inspirada na Capa Amarela Oficial do Catecismo (Sem barra de rolagem) -->
+    <aside class="sidebar-nav" aria-label="Navegação principal">
+      <div class="brand-box">
+        <div class="brand-cover-plaque">
+          <div class="brand-crest">
+            <img src="./assets/vatican-coat-of-arms.svg" alt="Brasão Oficial da Cidade do Vaticano" class="brand-crest-img" width="48" height="54" />
+          </div>
+          <div class="brand-title">Catecismo</div>
+          <div class="brand-subtitle">da Igreja Católica</div>
+          <div class="brand-rule" aria-hidden="true"><span>✠</span></div>
+        </div>
+      </div>
+
+      <!-- Cartão da Conta Google na Sidebar -->
+      <div id="sidebar-account-slot" class="sidebar-account-card">
+        <button type="button" class="google-trigger-btn" id="btn-sidebar-google" data-open-account-modal>
+          <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.26a7.2 7.2 0 0 1 0-4.52V6.63H1.29a12 12 0 0 0 0 10.74l3.99-3.11z"/>
+            <path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.63l3.99 3.11c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Entrar com Google</span>
+        </button>
+      </div>
+
+      <nav class="nav-list" aria-label="Telas do aplicativo">
+        <button type="button" class="nav-btn active" data-view="daily" aria-current="page">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>Leitura Diária</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="overview">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span>Plano de Leitura</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="search">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span>Busca &amp; Salvos</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+
+      <!-- Cartão Único Unificado: Ofensiva, Nível & Progresso Anual -->
+      <button type="button" class="sidebar-journey-card" id="btn-sidebar-streak" data-open-gamification aria-label="Abrir central de ofensiva, nível e conquistas">
+        <div class="row-between">
+          <span class="streak-flame-badge">
+            <svg class="flame-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.7 2.2c.4 2.5-.8 4.4-2.1 5.9-1.2 1.4-2.2 2.7-2.2 4.5 0 1.4.8 2.6 2 3.1-.5-1.1-.3-2.5.7-3.4.5 1.2 1.4 2 2.4 2.8.8.7 1.4 1.6 1.4 2.8 0 1.5-1 2.7-2.5 3.1 3.7-.3 6.5-3.4 6.5-7.3 0-4.7-3.1-8.8-6.2-11.5zM9.2 21c-2.6-1-4.2-3.5-4.2-6.5 0-2.6 1.1-4.8 2.8-6.7-.1 1.3.3 2.5 1.1 3.4-.9 1.1-1.3 2.4-1.3 3.8 0 2.6 1.5 4.8 3.6 5.9-.7.2-1.4.2-2 .1z"/>
+            </svg>
+            <strong id="sidebar-streak-count">0 dias de ofensiva</strong>
+          </span>
+          <span id="sidebar-xp-pill" class="xp-mini-pill">0 XP</span>
+        </div>
+
+        <div id="sidebar-level-label" class="sidebar-level-text">Nível 1 · Catecúmeno</div>
+
+        <div class="sidebar-journey-divider" aria-hidden="true"></div>
+
+        <div class="row-between">
+          <span class="sidebar-progress-label">Progresso Anual</span>
+          <strong id="sidebar-pct" class="sidebar-pct-val">0.0%</strong>
+        </div>
+        <div class="mini-bar" aria-hidden="true">
+          <div id="sidebar-bar-fill" class="mini-bar-fill"></div>
+        </div>
+        <div class="row-between">
+          <span id="sidebar-meta" class="sidebar-meta-text">0/365 dias · 0/12 medalhas</span>
+          <span class="sidebar-streak-cta">Medalhas →</span>
+        </div>
+      </button>
+
+      <div class="sidebar-bottom-stack">
+        <div class="sidebar-quick-theme" role="group" aria-label="Alternar tema editorial">
+          <button type="button" class="chip" data-quick-theme="catechism" aria-pressed="true">Capa Ouro</button>
+          <button type="button" class="chip" data-quick-theme="sepia" aria-pressed="false">Velino</button>
+          <button type="button" class="chip" data-quick-theme="amoled" aria-pressed="false">Noturno</button>
+        </div>
+
+        <div class="sidebar-footer-links">
+          <a href="./privacidade.html" class="footer-link">Política de Privacidade</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Cabeçalho Mobile -->
+    <header class="mobile-masthead">
+      <div class="row gap-10">
+        <img src="./assets/vatican-coat-of-arms.svg" alt="Brasão Oficial da Cidade do Vaticano" class="brand-crest-img-sm" width="32" height="36" />
+        <div>
+          <div class="mobile-title">Catecismo 365</div>
+          <div id="mobile-subtitle" class="muted-sm">Carregando plano...</div>
+        </div>
+      </div>
+      <div class="row gap-6">
+        <button type="button" class="streak-pill-mobile" id="mobile-streak-btn" data-open-gamification aria-label="Ofensiva diária">
+          <svg class="flame-svg flame-svg-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.7 2.2c.4 2.5-.8 4.4-2.1 5.9-1.2 1.4-2.2 2.7-2.2 4.5 0 1.4.8 2.6 2 3.1-.5-1.1-.3-2.5.7-3.4.5 1.2 1.4 2 2.4 2.8.8.7 1.4 1.6 1.4 2.8 0 1.5-1 2.7-2.5 3.1 3.7-.3 6.5-3.4 6.5-7.3 0-4.7-3.1-8.8-6.2-11.5z"/>
+          </svg>
+          <span id="mobile-streak-val">0d</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="mobile-account-btn" aria-label="Conta Google">Conta</button>
+      </div>
+    </header>
+
+    <!-- Área Principal -->
+    <main id="main-content" class="main-stage" tabindex="-1">
+      <div id="live-status" class="sr-only" aria-live="polite"></div>
+
+      <!-- Visão 1: Fluxo Diário Devocional -->
+      <section id="view-daily" class="view-panel active" aria-label="Fluxo diário de leitura">
+        <div id="daily-loading" class="card card-elevated loading-card">
+          <img src="./assets/vatican-coat-of-arms.svg" alt="" class="loading-crest" width="70" height="80" aria-hidden="true" />
+          <div class="kicker">Catecismo da Igreja Católica</div>
+          <h1 class="page-title">Preparando seu plano de 365 dias…</h1>
+          <p class="muted">Carregando a leitura oficial de hoje para a sua meditação diária.</p>
+        </div>
+
+        <div id="daily-content" hidden>
+          <!-- Frontispício Editorial Luminoso -->
+          <section id="daily-hero" class="today-hero" aria-label="Frontispício da leitura do dia">
+            <img src="./assets/vatican-coat-of-arms.svg" alt="" class="hero-crest-watermark" aria-hidden="true" />
+            <div class="hero-accent-bar" aria-hidden="true"></div>
+
+            <div class="hero-top-grid">
+              <div class="hero-copy">
+                <div class="hero-greeting-row">
+                  <span id="hero-greeting" class="hero-greeting">Paz e Bem · Jornada Anual da Fé Católica</span>
+                  <button type="button" class="pill pill-google-cta" id="btn-hero-google" hidden>
+                    Vincular com Google
+                  </button>
+                </div>
+
+                <div class="hero-edition-kicker">Catecismo da Igreja Católica</div>
+                <h1 id="day-heading" class="page-title hero-cover-title">Dia 1 de 365</h1>
+
+                <div class="row wrap gap-8 mt-6">
+                  <span id="day-part-badge" class="pill pill-part"></span>
+                  <span id="day-range-pill" class="pill pill-cover"></span>
+                  <span id="day-month-pill" class="pill pill-cover"></span>
+                  <span id="day-time-pill" class="pill pill-cover"></span>
+                </div>
+
+                <nav id="day-hierarchy-trail" class="hierarchy-trail" aria-label="Localização no Catecismo"></nav>
+                <div id="day-not-today-banner" class="notice-inline" hidden></div>
+              </div>
+
+              <!-- Painel Unificado da Jornada, Ofensiva & Nível -->
+              <div class="hero-journey-card">
+                <div class="hero-ring-row">
+                  <svg class="progress-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle class="progress-ring-bg" cx="32" cy="32" r="26" />
+                    <circle id="hero-ring-fg" class="progress-ring-fg" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
+                  </svg>
+                  <div>
+                    <div class="kicker">Jornada</div>
+                    <div id="hero-pct" class="ring-metric">0.0%</div>
+                    <div id="hero-streak" class="muted-sm">0/365 dias</div>
+                  </div>
+                </div>
+                <div class="hero-journey-actions">
+                  <button type="button" class="hero-gamify-row" id="btn-hero-streak" data-open-gamification>
+                    <svg class="flame-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12.7 2.2c.4 2.5-.8 4.4-2.1 5.9-1.2 1.4-2.2 2.7-2.2 4.5 0 1.4.8 2.6 2 3.1-.5-1.1-.3-2.5.7-3.4.5 1.2 1.4 2 2.4 2.8.8.7 1.4 1.6 1.4 2.8 0 1.5-1 2.7-2.5 3.1 3.7-.3 6.5-3.4 6.5-7.3 0-4.7-3.1-8.8-6.2-11.5z"/>
+                    </svg>
+                    <span id="hero-streak-pill-text">0 dias de ofensiva</span>
+                  </button>
+                  <button type="button" class="hero-gamify-row hero-gamify-row-sub" id="btn-hero-level" data-open-gamification>
+                    <span id="hero-level-pill-text">Nível 1 · Catecúmeno · 0 XP</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Navegação Organizada (Stepper Esquerda + Ações Direita) -->
+            <div class="hero-controls">
+              <div class="hero-nav-cluster">
+                <button type="button" class="btn btn-step" id="btn-prev-day" aria-label="Dia anterior">← Anterior</button>
+                <label class="sr-only" for="day-selector-input">Selecionar dia (1 a 365)</label>
+                <div class="day-jump-group">
+                  <span class="day-jump-label">Dia</span>
+                  <input id="day-selector-input" type="number" inputmode="numeric" class="day-number-input" min="1" max="365" value="1" />
+                  <span class="day-jump-total">/ 365</span>
+                </div>
+                <button type="button" class="btn btn-step" id="btn-next-day" aria-label="Próximo dia">Próximo →</button>
+              </div>
+
+              <div class="hero-actions-cluster">
+                <button type="button" class="btn btn-primary" id="btn-today-shortcut">Dia Atual (Dia 1)</button>
+                <button type="button" class="btn" id="btn-next-pending">Próximo pendente</button>
+                <button type="button" class="btn btn-icon" id="btn-favorite-day" aria-pressed="false" aria-label="Favoritar este dia">
+                  <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Estúdio de Leitura em Voz Humanizada (IA Neural HD · Faber HD) -->
+          <section class="voice-studio" aria-label="Leitura em Voz Humanizada com IA Neural">
+            <div class="row-between">
+              <div class="min-w-0">
+                <div class="row wrap gap-8">
+                  <span class="kicker voice-studio-title">
+                    <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    Leitura em Voz Humanizada
+                  </span>
+                  <span id="speech-tier-badge" class="voice-badge neural">IA Neural HD (Offline após 1º uso)</span>
+                </div>
+                <div id="speech-status-text" class="muted-sm mt-4">
+                  Ritmo orgânico e expressivo, equilibrado para leitura diária em voz alta
+                </div>
+                <div class="voice-substantive-hint">
+                  Lê substantivamente apenas o texto oficial do Catecismo (ignora notas finais e referências numéricas).
+                </div>
+              </div>
+              <div class="row gap-6">
+                <button type="button" class="btn btn-icon btn-sm" id="btn-speech-prev" aria-label="Trecho anterior" hidden>
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon fill="currentColor" points="19 20 9 12 19 4 19 20"/><rect fill="currentColor" x="5" y="4.5" width="2.5" height="15" rx="1"/></svg>
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-speech-play">Ouvir Catecismo</button>
+                <button type="button" class="btn" id="btn-speech-pause" hidden>Pausar</button>
+                <button type="button" class="btn btn-icon btn-sm" id="btn-speech-next" aria-label="Próximo trecho" hidden>
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon fill="currentColor" points="5 4 15 12 5 20 5 4"/><rect fill="currentColor" x="16.5" y="4.5" width="2.5" height="15" rx="1"/></svg>
+                </button>
+                <button type="button" class="btn btn-danger" id="btn-speech-stop" hidden>Parar</button>
+              </div>
+            </div>
+
+            <div class="voice-studio-grid">
+              <div class="voice-studio-field">
+                <label class="voice-studio-label" for="daily-voice-select">Locutor em Português (IA Neural &amp; Sistema)</label>
+                <select id="daily-voice-select" class="select" aria-label="Selecionar locutor em português">
+                  <option value="ia-vits:pt_BR-faber-medium">✦ IA Neural: Faber HD (Português Brasil)</option>
+                </select>
+              </div>
+              <div class="voice-studio-field">
+                <div class="voice-studio-label">Estilo de Leitura em Voz</div>
+                <div class="voice-style-grid" role="group" aria-label="Estilo de leitura em voz">
+                  <button type="button" class="voice-style-btn" data-voice-style="contemplative" aria-pressed="false">
+                    <span class="voice-style-btn-title">Leitura Pausada</span>
+                    <span class="voice-style-btn-sub">Ritmo calmo e sereno</span>
+                  </button>
+                  <button type="button" class="voice-style-btn active" data-voice-style="natural" aria-pressed="true">
+                    <span class="voice-style-btn-title">Narrativa Natural</span>
+                    <span class="voice-style-btn-sub">Cadência humana</span>
+                  </button>
+                  <button type="button" class="voice-style-btn" data-voice-style="study" aria-pressed="false">
+                    <span class="voice-style-btn-title">Estudo Fluido</span>
+                    <span class="voice-style-btn-sub">Ritmo ágil</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Trilha Segmentada Unificada das 4 Etapas do Dia -->
+          <nav class="step-journey-bar" aria-label="Etapas da meditação diária">
+            <a class="step-pill" href="#step-opening"><span>1</span> Oração</a>
+            <a class="step-pill step-pill-main" href="#step-reading"><span>2</span> Catecismo</a>
+            <a class="step-pill" href="#step-reflection"><span>3</span> Reflexão</a>
+            <a class="step-pill" href="#step-conclusion" id="step-pill-done"><span>4</span> Concluir</a>
+          </nav>
+
+          <!-- Fluxo Devocional em 4 Etapas Editoriais -->
+          <div class="devotional-flow">
+            <!-- Etapa 1: Intenção e Oração Inicial -->
+            <article class="step-card" id="step-opening">
+              <div class="step-header">
+                <div>
+                  <div class="step-kicker">Etapa 1 · Pausa &amp; Intenção</div>
+                  <h2 id="opening-prayer-title" class="card-title">Oração antes da leitura</h2>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-toggle-prayer" aria-expanded="true">Recolher</button>
+              </div>
+              <div id="opening-prayer-body" class="step-body">
+                <p id="opening-intention" class="editorial-lead"></p>
+                <blockquote id="opening-prayer-text" class="prayer-quote"></blockquote>
+                <div id="opening-prayer-source" class="muted-sm text-right mt-6"></div>
+              </div>
+            </article>
+
+            <!-- Etapa 2: Folha Impressa do Catecismo (Texto Oficial do Vaticano) -->
+            <article class="step-card step-card-elevated catechism-sheet" id="step-reading">
+              <header class="sheet-plaque">
+                <div class="step-kicker">Etapa 2 · Texto Oficial do Catecismo da Igreja Católica</div>
+                <h2 id="reading-block-title" class="sheet-plaque-title">Catecismo da Igreja Católica</h2>
+                <div class="sheet-ornament" aria-hidden="true">─── ☧ ───</div>
+                <div class="sheet-meta-row">
+                  <span id="corpus-status-pill" class="pill pill-official">Texto Oficial da Santa Sé</span>
+                </div>
+              </header>
+
+              <!-- Alerta discreto quando o dia possui errata no cronograma original -->
+              <div id="pdf-audit-callout" class="audit-callout" hidden></div>
+
+              <!-- Corpo dinâmico com o texto oficial integral em português do Vaticano -->
+              <div id="reading-body" class="reading-prose"></div>
+
+              <footer class="reading-source-footer">
+                <div class="muted-sm">
+                  <strong>Fonte Oficial:</strong> Catecismo da Igreja Católica — © Libreria Editrice Vaticana (Arquivo da Santa Sé).
+                </div>
+                <a id="reading-vatican-link" class="btn btn-sm" href="https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html" target="_blank" rel="noopener noreferrer">
+                  Conferir no Vatican.va ↗
+                </a>
+              </footer>
+            </article>
+
+            <div class="ornamental-divider" aria-hidden="true"><span>✠</span></div>
+
+            <!-- Etapa 3: Reflexão Guiada e Notas Pessoais -->
+            <article class="step-card" id="step-reflection">
+              <div class="step-header">
+                <div>
+                  <div class="step-kicker">Etapa 3 · Meditação &amp; Notas Pessoais</div>
+                  <h2 class="card-title">Reflexão guiada do dia</h2>
+                </div>
+                <span id="note-save-status" class="muted-sm">Salvo automaticamente</span>
+              </div>
+              <ul id="reflection-prompts" class="reflection-list"></ul>
+              <div class="note-editor-wrap">
+                <label class="field-label" for="day-note-textarea">
+                  Suas anotações pessoais para o Dia <span id="note-day-label">1</span>
+                  <span id="note-owner-badge" class="pill pill-subtle">Perfil Visitante</span>
+                </label>
+                <textarea
+                  id="day-note-textarea"
+                  class="textarea"
+                  rows="5"
+                  maxlength="12000"
+                  placeholder="Escreva aqui os pontos que mais iluminaram sua fé, dúvidas de estudo ou um propósito concreto para hoje..."
+                ></textarea>
+              </div>
+            </article>
+
+            <!-- Etapa 4: Conclusão e Ação Principal -->
+            <article class="step-card step-card-conclusion" id="step-conclusion">
+              <div class="step-kicker">Etapa 4 · Conclusão &amp; Compromisso</div>
+              <h2 class="card-title">Encerramento devocional</h2>
+              <blockquote id="closing-prayer-text" class="prayer-quote"></blockquote>
+              <div class="conclusion-actions">
+                <button type="button" class="btn btn-lg btn-primary btn-full" id="btn-complete-day" aria-pressed="false">
+                  Marcar Dia 1 como concluído (+25 XP · Acender Ofensiva)
+                </button>
+                <button type="button" class="btn btn-lg" id="btn-advance-next-day" hidden>
+                  Avançar para o próximo dia →
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visão 2: Plano de Leitura (Separado por 12 Meses e pelos 4 Pilares) -->
+      <section id="view-overview" class="view-panel" aria-label="Plano de Leitura de 365 dias" hidden>
+        <header class="page-header page-header-cover">
+          <div class="kicker">Cronograma Oficial · 12 Meses · 365 Dias · §§ 1–2865</div>
+          <h1 class="page-title">Plano de Leitura</h1>
+          <p class="page-sub">Acompanhe sua jornada pelo Catecismo da Igreja Católica organizada mês a mês, pelos 4 Pilares da Fé e com suas conquistas.</p>
+        </header>
+
+        <div id="overview-metrics" class="metrics-grid"></div>
+
+        <!-- Faixa Gamificada de Ofensiva, Nível & Medalhas -->
+        <section id="overview-achievements-strip" class="card card-elevated achievements-banner-card mb-14" aria-label="Resumo de Ofensiva e Conquistas"></section>
+
+        <section class="card" aria-label="Progresso por Parte do Catecismo">
+          <h2 class="card-title">Progresso pelos 4 Pilares do Catecismo</h2>
+          <div id="parts-progress-list" class="parts-progress-list"></div>
+        </section>
+
+        <section class="card card-elevated mt-18" aria-label="Meses e filtros do Plano de Leitura">
+          <div class="filter-block-header">
+            <div class="kicker">Separação por Meses (12 Meses · 365 Dias)</div>
+            <div class="muted-sm">Selecione um mês específico ou visualize todos os 12 meses separados abaixo.</div>
+          </div>
+          <div id="overview-month-grid" class="month-grid" role="tablist" aria-label="Meses do Plano de Leitura"></div>
+
+          <hr class="divider" />
+
+          <div class="overview-toolbar">
+            <div class="filter-group">
+              <label class="field-label" for="overview-part-filter">Filtrar por Pilar / Parte</label>
+              <select id="overview-part-filter" class="select">
+                <option value="all">Todas as Partes (Dias 1–365)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="field-label" for="overview-status-filter">Situação</label>
+              <select id="overview-status-filter" class="select">
+                <option value="all">Todos os dias</option>
+                <option value="pending">Pendentes</option>
+                <option value="completed">Concluídos</option>
+                <option value="favorites">Favoritos</option>
+                <option value="notes">Com anotações</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="field-label">Exibição</span>
+              <div class="segmented" role="group" aria-label="Modo de visualização">
+                <button type="button" class="btn btn-sm btn-primary" data-overview-mode="grid" aria-pressed="true">Grade</button>
+                <button type="button" class="btn btn-sm" data-overview-mode="list" aria-pressed="false">Lista</button>
+              </div>
+            </div>
+          </div>
+          <div id="overview-count-label" class="muted-sm mb-12"></div>
+          <div id="overview-days-container" class="month-sections-stack"></div>
+        </section>
+      </section>
+
+      <!-- Visão 3: Busca Integral & Salvos -->
+      <section id="view-search" class="view-panel" aria-label="Busca no Catecismo e itens salvos" hidden>
+        <header class="page-header page-header-cover">
+          <div class="kicker">Busca Integral nos 2.865 Parágrafos Oficiais</div>
+          <h1 class="page-title">Busca &amp; Salvos</h1>
+          <p class="page-sub">Pesquise por número do Catecismo (1–2865), dia do plano, sumário, palavras no texto oficial ou suas anotações pessoais.</p>
+        </header>
+
+        <section class="card card-elevated">
+          <label class="field-label" for="search-input">Pesquisar número (§), dia, sumário ou qualquer palavra no texto oficial do Catecismo</label>
+          <div class="search-bar-row">
+            <input
+              id="search-input"
+              type="search"
+              class="input"
+              placeholder="Ex.: 1748, Eucaristia, Espírito Santo, bem-aventurança, Pai-nosso, dia 265..."
+              autocomplete="off"
+            />
+            <button type="button" class="btn" id="btn-clear-search">Limpar</button>
+          </div>
+          <div class="quick-terms-row" aria-label="Sugestões rápidas de pesquisa">
+            <button type="button" class="chip chip-sm" data-quick-search="Eucaristia">Eucaristia</button>
+            <button type="button" class="chip chip-sm" data-quick-search="Espírito Santo">Espírito Santo</button>
+            <button type="button" class="chip chip-sm" data-quick-search="Maria">Maria</button>
+            <button type="button" class="chip chip-sm" data-quick-search="graça">Graça</button>
+            <button type="button" class="chip chip-sm" data-quick-search="consciência">Consciência</button>
+            <button type="button" class="chip chip-sm" data-quick-search="Pai-nosso">Pai-nosso</button>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </section>
+
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="row-between">
+              <h2 class="card-title">Dias Favoritos</h2>
+              <span id="favorites-count-badge" class="pill">0</span>
+            </div>
+            <div id="favorites-list" class="saved-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="row-between">
+              <h2 class="card-title">Anotações Pessoais</h2>
+              <span id="notes-count-badge" class="pill">0</span>
+            </div>
+            <div id="notes-list" class="saved-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Visão 4: Ajustes (Limpo e Focado no Usuário Final) -->
+      <section id="view-settings" class="view-panel" aria-label="Ajustes da conta e experiência de leitura" hidden>
+        <header class="page-header page-header-cover">
+          <div class="kicker">Personalização &amp; Perfil</div>
+          <h1 class="page-title">Ajustes</h1>
+          <p class="page-sub">Vincule sua Conta Google, personalize a aparência do leitor e ajuste o ritmo da sua ofensiva diária.</p>
+        </header>
+
+        <div class="settings-grid">
+          <!-- Conta Google -->
+          <section class="card card-elevated">
+            <div class="row-between">
+              <h2 class="card-title">Conta Google</h2>
+              <span id="settings-auth-badge" class="pill pill-subtle">Visitante</span>
+            </div>
+            <p class="muted-sm">
+              Conecte sua Conta Google para salvar seus dias concluídos, ofensiva, conquistas, favoritos e anotações pessoais — retomando sempre do seu dia atual de leitura.
+            </p>
+            <div id="settings-account-panel"></div>
+          </section>
+
+          <!-- Ritmo da Jornada & Ofensiva -->
+          <section class="card">
+            <div class="row-between">
+              <h2 class="card-title">Jornada &amp; Ofensiva Diária</h2>
+              <button type="button" class="btn btn-sm btn-primary" data-open-gamification>Ver Conquistas</button>
+            </div>
+            <p class="muted-sm">
+              Escolha a tolerância da sua ofensiva caso algum dia da semana fique corrido e você retome logo em seguida:
+            </p>
+            <div class="segmented segmented-grace" role="group" aria-label="Tolerância de dias da ofensiva">
+              <button type="button" class="btn btn-sm" data-streak-grace="0" aria-pressed="false">0 dias (Rigoroso)</button>
+              <button type="button" class="btn btn-sm btn-primary" data-streak-grace="1" aria-pressed="true">1 dia (Equilibrado)</button>
+              <button type="button" class="btn btn-sm" data-streak-grace="2" aria-pressed="false">2 dias (Flexível)</button>
+            </div>
+
+            <div class="setting-row mt-10">
+              <div>
+                <strong>Oração antes da leitura</strong>
+                <div class="muted-sm">Exibir a Etapa 1 aberta por padrão</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-settings-toggle-prayer" aria-pressed="true">Exibir</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Reiniciar progresso de leitura</strong>
+                <div class="muted-sm">Apaga dias concluídos, ofensiva, favoritos e notas deste perfil</div>
+              </div>
+              <div id="reset-progress-controls" class="row gap-6">
+                <button type="button" class="btn btn-sm btn-danger" id="btn-ask-reset">Reiniciar</button>
+                <button type="button" class="btn btn-sm" id="btn-cancel-reset" hidden>Cancelar</button>
+                <button type="button" class="btn btn-sm btn-danger-solid" id="btn-confirm-reset" hidden>Confirmar</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tipografia e Temas -->
+        <section class="card card-elevated mt-18">
+          <h2 class="card-title">Aparência, Tema Editorial &amp; Tipografia</h2>
+          <div class="theme-swatch-grid" role="group" aria-label="Selecionar tema editorial">
+            <button type="button" class="theme-swatch swatch-catechism" data-theme-choice="catechism" aria-pressed="true">
+              <span class="swatch-aa">Aa</span>
+              <span>Capa Oficial (Ouro)</span>
+            </button>
+            <button type="button" class="theme-swatch swatch-sepia" data-theme-choice="sepia" aria-pressed="false">
+              <span class="swatch-aa">Aa</span>
+              <span>Velino Monástico</span>
+            </button>
+            <button type="button" class="theme-swatch swatch-amoled" data-theme-choice="amoled" aria-pressed="false">
+              <span class="swatch-aa">Aa</span>
+              <span>Vigília Noturna</span>
+            </button>
+          </div>
+
+          <div class="settings-typo-row">
+            <div class="setting-row border-none pt-0">
+              <div>
+                <strong>Tamanho da fonte</strong>
+                <div id="font-scale-label" class="muted-sm">100% (18px)</div>
+              </div>
+              <div class="row gap-8">
+                <button type="button" class="btn" id="btn-font-dec" aria-label="Diminuir tamanho da fonte">A−</button>
+                <button type="button" class="btn" id="btn-font-reset">100%</button>
+                <button type="button" class="btn" id="btn-font-inc" aria-label="Aumentar tamanho da fonte">A+</button>
+              </div>
+            </div>
+
+            <div class="setting-row border-none pt-0">
+              <div>
+                <strong>Espaçamento de linha</strong>
+                <div class="muted-sm">Cadência de leitura editorial</div>
+              </div>
+              <div class="segmented" role="group" aria-label="Espaçamento de linha">
+                <button type="button" class="btn btn-sm" data-spacing="compact">Compacto</button>
+                <button type="button" class="btn btn-sm btn-primary" data-spacing="editorial">Editorial</button>
+                <button type="button" class="btn btn-sm" data-spacing="relaxed">Amplo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Capitular iluminada</strong>
+              <div class="muted-sm">Destaque clássico no primeiro parágrafo</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-toggle-dropcap" aria-pressed="true">Ativa</button>
+          </div>
+
+          <div class="typography-preview">
+            <div class="kicker">Prévia tipográfica</div>
+            <p class="reading-prose preview-sample">
+              <span class="para-num">§ 1</span> Deus, infinitamente perfeito e bem-aventurado em Si mesmo, num desígnio de pura bondade, criou livremente o homem para o tornar participante da sua vida bem-aventurada.
+            </p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Barra Inferior Mobile -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação inferior">
+      <button type="button" class="mobile-tab active" data-view="daily" aria-current="page">
+        <span>Leitura</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="overview">
+        <span>Plano de Leitura</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="search">
+        <span>Busca</span>
+      </button>
+      <button type="button" class="mobile-tab" data-view="settings">
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Acessível de Conta Google -->
+  <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <div class="modal-card">
+      <div class="row-between">
+        <div class="kicker">Conta Google · Catecismo 365</div>
+        <button type="button" class="btn btn-icon btn-sm" id="btn-close-account-modal" aria-label="Fechar janela de Conta Google">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-brand-row">
+        <img src="./assets/vatican-coat-of-arms.svg" alt="Brasão Oficial da Cidade do Vaticano" class="modal-crest-img" width="40" height="45" />
+        <h2 id="account-modal-title" class="card-title">Vincular Conta Google</h2>
+      </div>
+      <div id="account-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Gamificação (Rolagem Única · Sem Barras Duplas · Ícones Vetoriais) -->
+  <div id="gamification-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gamification-modal-title" hidden>
+    <div class="modal-card gamification-modal-card">
+      <div id="gamification-modal-content" class="gamification-modal-shell"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./config.js"></script>
+  <script defer src="./data/plan-365.bundle.js"></script>
+  <script defer src="./data/ccc-pt.bundle.js"></script>
+  <script defer src="./js/app.bundle.js"></script>
+</body>
+</html>
