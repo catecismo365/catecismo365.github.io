@@ -713,7 +713,16 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  gap: 5px;
+  flex-wrap: nowrap;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sidebar-author-credit {
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -722,6 +731,35 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
   font-weight: 600;
+}
+
+.app-editorial-footer {
+  margin-top: 30px;
+  padding: 18px 12px 6px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.editorial-footer-ornament {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.editorial-footer-author {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.editorial-footer-sub {
+  font-size: 11.5px;
+  color: var(--muted-ink);
+  line-height: 1.5;
 }
 
 .mobile-masthead,
@@ -2720,6 +2758,7 @@ a {
   .voice-studio,
   .para-speak-btn,
   .conclusion-actions,
+  .app-editorial-footer,
   .modal-backdrop,
   .toast {
     display: none !important;

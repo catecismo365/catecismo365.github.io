@@ -18,6 +18,16 @@ import {
   isValidGoogleClientId,
   sha256PureJs,
 } from '../js/security.js';
+import {
+  ANDROID_NATIVE_VOICE_URI,
+  isAndroidNativeApp,
+  requestAndroidGoogleSignIn,
+  resetAndroidBridgeForTests,
+  speakWithAndroidNativeTts,
+  stopAndroidNativeTts,
+  syncAndroidSystemBars,
+  triggerAndroidHaptic,
+} from '../js/android-bridge.js';
 import { parseAndValidateGoogleClaims, verifyGoogleIdTokenCrypto } from '../js/auth.js';
 import {
   DEFAULT_VOICE_URI,
@@ -246,6 +256,15 @@ test('4. Segurança da Informação: CSP estrita, SHA-256 pure-JS, config congel
   const cfgJs = fs.readFileSync(path.join(ROOT_DIR, 'config.js'), 'utf8');
   assert.ok(cfgJs.includes('Object.freeze('));
 
+  // Verifica autoria oficial da Missão Católica Reavivamento em todo o app
+  for (const authorFile of ['index.html', 'privacidade.html', 'config.js', 'manifest.json', 'package.json']) {
+    const content = fs.readFileSync(path.join(ROOT_DIR, authorFile), 'utf8');
+    assert.ok(
+      content.includes('Missão Católica Reavivamento'),
+      `${authorFile} deve declarar autoria da Missão Católica Reavivamento`,
+    );
+  }
+
   assert.equal(isSafeGoogleAvatarUrl('https://lh3.googleusercontent.com/a/abc=s96-c'), true);
   assert.equal(isSafeGoogleAvatarUrl('http://lh3.googleusercontent.com/a/abc'), false);
   assert.equal(isSafeGoogleAvatarUrl('https://evil.example.com/avatar.png'), false);
@@ -362,6 +381,7 @@ test('7. Caminhos relativos (./) e Smoke Test HTTP real servindo todos os ativos
     'sw.js',
     'config.js',
     'js/app.js',
+    'js/android-bridge.js',
     'js/icons.js',
     'js/ccc-service.js',
     'js/gamification.js',
@@ -894,4 +914,77 @@ test('12. Gamificação Catequética: Ofensiva com tolerância, 8 Níveis & XP, 
   assert.equal(unlockedIds.has('pontifical-docs'), true);
   assert.equal(unlockedIds.has('scribe'), true);
   assert.equal(unlockedIds.has('crown-365'), false);
+});
+
+test('13. Ponte Segura Android Nativo (WebMessageListener): Login Credential Manager, TTS Offline, Tema e Haptic', async () => {
+  assert.equal(isAndroidNativeApp(), false);
+  const posted = [];
+  let messageListener = null;
+
+  globalThis.window = {
+    CatecismoAndroidBridge: {
+      postMessage: (raw) => {
+        const parsed = JSON.parse(raw);
+        posted.push(parsed);
+        if (parsed.type === 'GOOGLE_SIGN_IN' && messageListener) {
+          setImmediate(() => {
+            messageListener({
+              data: JSON.stringify({
+                type: 'GOOGLE_SIGN_IN_RESULT',
+                ok: true,
+                idToken: 'header.payload.signature',
+              }),
+            });
+          });
+        }
+        if (parsed.type === 'TTS_SPEAK' && messageListener) {
+          setImmediate(() => {
+            messageListener({
+              data: JSON.stringify({
+                type: 'TTS_EVENT',
+                event: 'end',
+                utteranceId: parsed.utteranceId,
+              }),
+            });
+          });
+        }
+      },
+      addEventListener: (ev, fn) => {
+        if (ev === 'message') messageListener = fn;
+      },
+    },
+  };
+
+  try {
+    resetAndroidBridgeForTests();
+    assert.equal(isAndroidNativeApp(), true);
+
+    const signInRes = await requestAndroidGoogleSignIn(
+      '1027811097352-p73f9tio9bb8f9mo2nl0u1d51k81m05h.apps.googleusercontent.com',
+    );
+    assert.equal(signInRes.ok, true);
+    assert.equal(signInRes.idToken, 'header.payload.signature');
+
+    let ttsEnded = false;
+    const started = speakWithAndroidNativeTts('Catecismo da Igreja Católica', { rate: 1.0 }, {
+      onEnd: () => {
+        ttsEnded = true;
+      },
+    });
+    assert.equal(started, true);
+    await new Promise((r) => setImmediate(r));
+    assert.equal(ttsEnded, true);
+
+    assert.equal(stopAndroidNativeTts(), true);
+    assert.equal(syncAndroidSystemBars('amoled'), true);
+    assert.equal(triggerAndroidHaptic(), true);
+    assert.ok(posted.some((m) => m.type === 'SET_THEME' && m.theme === 'amoled'));
+    assert.ok(posted.some((m) => m.type === 'HAPTIC_TICK'));
+
+    const mergedVoices = mergeWithBuiltinNeuralAiVoices([]);
+    assert.ok(mergedVoices.some((v) => v.voiceURI === ANDROID_NATIVE_VOICE_URI));
+  } finally {
+    resetAndroidBridgeForTests();
+    delete globalThis.window;
+  }
 });

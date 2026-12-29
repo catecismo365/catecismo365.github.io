@@ -22,6 +22,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const ORDERED_JS_MODULES = [
   { id: 'security', relPath: 'js/security.js' },
+  { id: 'android-bridge', relPath: 'js/android-bridge.js' },
   { id: 'icons', relPath: 'js/icons.js' },
   { id: 'auth', relPath: 'js/auth.js' },
   { id: 'storage', relPath: 'js/storage.js' },

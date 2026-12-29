@@ -17,6 +17,10 @@ import {
   isSafeGoogleAvatarUrl,
   isSafeVaticanUrl,
 } from './security.js';
+import {
+  syncAndroidSystemBars,
+  triggerAndroidHaptic,
+} from './android-bridge.js';
 import { renderIcon } from './icons.js';
 import {
   createGoogleAuthController,
@@ -304,6 +308,7 @@ function applyTypographyAndTheme() {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', palette.themeColor);
+  syncAndroidSystemBars(palette.id);
 
   document.querySelectorAll('[data-quick-theme]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.quickTheme === palette.id));
@@ -1643,6 +1648,7 @@ function toggleDayComplete(dayNumber) {
 
   state.completedDays[key] = getLocalDateKey();
   persistCurrentState();
+  triggerAndroidHaptic();
 
   const afterMetrics = computeProgressMetrics();
   const newlyUnlocked = afterMetrics.gamification.unlockedAchievements.filter(
@@ -2000,6 +2006,12 @@ function bindEvents() {
 function registerServiceWorker() {
   if (
     typeof window !== 'undefined' &&
+    String(window.location?.hostname || '') === 'appassets.androidplatform.net'
+  ) {
+    return;
+  }
+  if (
+    typeof window !== 'undefined' &&
     /^https?:$/i.test(String(window.location?.protocol || '')) &&
     typeof navigator !== 'undefined' &&
     'serviceWorker' in navigator
@@ -2075,6 +2087,25 @@ async function bootstrap() {
   });
 
   bindEvents();
+  if (typeof window !== 'undefined') {
+    window.__catecismoHandleBack = () => {
+      const gamifyModal = document.getElementById('gamification-modal');
+      if (gamifyModal && !gamifyModal.hidden) {
+        closeGamificationModal();
+        return true;
+      }
+      const accModal = document.getElementById('account-modal');
+      if (accModal && !accModal.hidden) {
+        closeAccountModal();
+        return true;
+      }
+      if (activeView !== 'daily') {
+        switchView('daily');
+        return true;
+      }
+      return false;
+    };
+  }
   activeDay = resolveInitialDay();
   selectDay(activeDay, { navigateToDaily: true, updateHash: false });
   registerServiceWorker();

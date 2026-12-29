@@ -1,6 +1,8 @@
 # Catecismo 365 — Catecismo da Igreja Católica em 1 Ano (Edição Oficial)
 
-Aplicação web 100% estática e PWA offline-first para **GitHub Pages** (e também funcional abrindo `index.html` diretamente via `file://`), com design editorial inspirado na **capa amarela clássica do Catecismo da Igreja Católica** (**Lombada Ouro Vaticano · Marfim Luminoso · Rubrica Romana Carmim** + **Brasão Oficial da Cidade do Vaticano**), **texto integral oficial em português da Santa Sé (`vatican.va`)**, **Leitura em Voz Humanizada com IA Neural HD (`Faber HD`)**, **Gamificação Catequética completa (Dias de Ofensiva, 8 Níveis & XP, Faixa de 7 Dias e 12 Medalhas)**, **Plano de Leitura separado em 12 Meses** e **Login com Conta Google**.
+> **Autoria & Realização:** **Missão Católica Reavivamento**
+
+Aplicação web 100% estática (PWA offline-first para **GitHub Pages** e `file://`) e aplicativo nativo **Android (`.apk` e `.aab` para Google Play Store)** idealizado e desenvolvido pela **Missão Católica Reavivamento**, com design editorial inspirado na **capa amarela clássica do Catecismo da Igreja Católica** (**Lombada Ouro Vaticano · Marfim Luminoso · Rubrica Romana Carmim** + **Brasão Oficial da Cidade do Vaticano**), **texto integral oficial em português da Santa Sé (`vatican.va`)**, **Leitura em Voz Humanizada com IA Neural HD (`Faber HD`)**, **Gamificação Catequética completa (Dias de Ofensiva, 8 Níveis & XP, Faixa de 7 Dias e 12 Medalhas)**, **Plano de Leitura separado em 12 Meses** e **Login com Conta Google**.
 
 ## Destaques
 - **Design Editorial de Luxo (Capa Oficial do Catecismo) & Acessibilidade (WCAG AAA):**

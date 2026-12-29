@@ -1,13 +1,16 @@
 {
   "name": "catecismo-365",
   "version": "2.1.0",
-  "description": "Aplicação web estática (file://, servidor local e GitHub Pages PWA) para o plano anual do Catecismo da Igreja Católica (365 dias · texto oficial do Vaticano §§ 1–2865), Brasão Oficial da Cidade do Vaticano, cores Amarelo/Âmbar, Login Google OIDC (RS256) e segurança blindada.",
+  "author": "Missão Católica Reavivamento",
+  "description": "Catecismo 365 — Autoria da Missão Católica Reavivamento. Aplicação web estática (GitHub Pages PWA) e aplicativo nativo Android (APK/AAB) para o plano anual do Catecismo da Igreja Católica (365 dias · texto oficial do Vaticano §§ 1–2865).",
   "type": "module",
   "private": true,
   "scripts": {
     "fetch-vatican": "node scripts/fetch-vatican-ccc.mjs",
     "verify-vatican": "node scripts/fetch-vatican-ccc.mjs --verify",
     "assets": "node scripts/generate-vatican-assets.mjs",
+    "android:icons": "node scripts/generate-android-icons.mjs",
+    "android:sync": "node scripts/build-bundle.mjs && node scripts/sync-android-assets.mjs",
     "generate": "node scripts/generate-plan.mjs && node scripts/build-bundle.mjs",
     "bundle": "node scripts/build-bundle.mjs",
     "validate": "node scripts/generate-plan.mjs --check && node scripts/fetch-vatican-ccc.mjs --verify && node scripts/build-bundle.mjs --check",

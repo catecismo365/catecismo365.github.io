@@ -1,7 +1,7 @@
 {
-  "name": "Catecismo 365 — Catecismo da Igreja Católica em 1 Ano",
+  "name": "Catecismo 365 — Missão Católica Reavivamento",
   "short_name": "Catecismo 365",
-  "description": "Leia o Catecismo da Igreja Católica integral (texto oficial do Vaticano · §§ 1–2865) em 365 dias com fluxo devocional guiado, Login Google, busca no texto completo e segurança blindada.",
+  "description": "Uma iniciativa da Missão Católica Reavivamento. Leia o Catecismo da Igreja Católica integral (texto oficial do Vaticano · §§ 1–2865) em 365 dias com fluxo devocional guiado, voz IA neural, Login Google e segurança blindada.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",

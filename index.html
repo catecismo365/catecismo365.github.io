@@ -6,7 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; img-src 'self' data: https://*.googleusercontent.com https://*.ggpht.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.hf.co https://*.huggingface.co; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#D9A326" />
-  <meta name="description" content="Catecismo 365 — Plano anual oficial do Catecismo da Igreja Católica (365 dias · 12 meses · texto oficial em português do Vaticano §§ 1–2865), com Brasão Oficial da Cidade do Vaticano, Voz Humanizada IA Neural (Faber HD), Ofensiva Diária, Conquistas e Login Google." />
+  <meta name="author" content="Missão Católica Reavivamento" />
+  <meta name="publisher" content="Missão Católica Reavivamento" />
+  <meta name="application-name" content="Catecismo 365 — Missão Católica Reavivamento" />
+  <meta name="description" content="Catecismo 365 — Idealizado e desenvolvido pela Missão Católica Reavivamento. Plano anual oficial do Catecismo da Igreja Católica (365 dias · 12 meses · texto oficial em português do Vaticano §§ 1–2865), com Brasão Oficial da Cidade do Vaticano, Voz Humanizada IA Neural (Faber HD), Ofensiva Diária, Conquistas e Login Google." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Catecismo 365" />
@@ -125,7 +128,9 @@
         </div>
 
         <div class="sidebar-footer-links">
-          <a href="./privacidade.html" class="footer-link">Política de Privacidade</a>
+          <span class="sidebar-author-credit">Missão Católica Reavivamento</span>
+          <span aria-hidden="true">·</span>
+          <a href="./privacidade.html" class="footer-link">Privacidade</a>
         </div>
       </div>
     </aside>
@@ -626,7 +631,42 @@
             </p>
           </div>
         </section>
+
+        <!-- Sobre o Aplicativo & Autoria -->
+        <section class="card mt-18" aria-label="Sobre o aplicativo e autoria">
+          <div class="row-between">
+            <h2 class="card-title">Sobre o Aplicativo &amp; Autoria</h2>
+            <span class="pill pill-cover">v1.0.0</span>
+          </div>
+          <p class="muted-sm">
+            O aplicativo <strong>Catecismo 365</strong> é uma iniciativa de evangelização e formação católica de autoria da <strong>Missão Católica Reavivamento</strong>.
+          </p>
+          <div class="setting-row">
+            <div>
+              <strong>Autoria &amp; Realização</strong>
+              <div class="muted-sm">Missão Católica Reavivamento</div>
+            </div>
+            <a class="btn btn-sm" href="./privacidade.html">Política de Privacidade</a>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Texto Oficial do Catecismo</strong>
+              <div class="muted-sm">Catecismo da Igreja Católica (§§ 1–2865) — © Libreria Editrice Vaticana (vatican.va)</div>
+            </div>
+          </div>
+        </section>
       </section>
+
+      <footer class="app-editorial-footer" aria-label="Créditos e autoria do aplicativo">
+        <div class="editorial-footer-ornament" aria-hidden="true">─── ✠ ───</div>
+        <div class="editorial-footer-author">
+          Uma iniciativa de evangelização e formação da <strong>Missão Católica Reavivamento</strong>
+        </div>
+        <div class="editorial-footer-sub">
+          Catecismo 365 · Texto oficial do Catecismo da Igreja Católica (© Libreria Editrice Vaticana) ·
+          <a href="./privacidade.html" class="footer-link">Política de Privacidade</a>
+        </div>
+      </footer>
     </main>
 
     <!-- Barra Inferior Mobile -->

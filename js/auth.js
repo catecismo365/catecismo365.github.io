@@ -10,6 +10,11 @@ import {
   isValidGoogleClientId,
   stripControlChars,
 } from './security.js';
+import {
+  isAndroidNativeApp,
+  notifyAndroidSignOut,
+  requestAndroidGoogleSignIn,
+} from './android-bridge.js';
 
 export const AUTH_SESSION_STORAGE_KEY = 'catecismo365_google_session_v2';
 export const LOCAL_CLIENT_ID_STORAGE_KEY = 'catecismo365_local_google_client_id_v1';
@@ -370,8 +375,28 @@ export function createGoogleAuthController({ onSignIn, onSignOut, onError } = {}
     }
   }
 
+  async function triggerNativeAndroidSignIn() {
+    const { clientId } = resolveActiveGoogleClientId();
+    if (!clientId) {
+      if (typeof onError === 'function') {
+        onError('Google Client ID não configurado em config.js.');
+      }
+      return false;
+    }
+    const result = await requestAndroidGoogleSignIn(clientId);
+    if (result.ok && result.idToken) {
+      await handleCredential({ credential: result.idToken });
+      return true;
+    }
+    if (!result.canceled && typeof onError === 'function') {
+      onError(result.reason || 'Não foi possível entrar com a Conta Google no Android.');
+    }
+    return false;
+  }
+
   function ensureInitialized({ promptOneTap = false } = {}) {
     if (!isHttpOriginProtocol()) return false;
+    if (isAndroidNativeApp()) return true;
     const { clientId } = resolveActiveGoogleClientId();
     const gis = getGisApi();
     if (!clientId) return false;
@@ -414,6 +439,25 @@ export function createGoogleAuthController({ onSignIn, onSignOut, onError } = {}
     if (!mountElement || !isHttpOriginProtocol()) return false;
     const { clientId } = resolveActiveGoogleClientId();
     if (!clientId) return false;
+    if (isAndroidNativeApp()) {
+      mountElement.innerHTML = `
+        <button type="button" class="google-trigger-btn" data-native-android-google-btn>
+          <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.26a7.2 7.2 0 0 1 0-4.52V6.63H1.29a12 12 0 0 0 0 10.74l3.99-3.11z"/>
+            <path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.63l3.99 3.11c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continuar com Conta Google</span>
+        </button>
+      `;
+      mountElement
+        .querySelector('[data-native-android-google-btn]')
+        ?.addEventListener('click', () => {
+          void triggerNativeAndroidSignIn();
+        });
+      return true;
+    }
     if (!ensureInitialized({ promptOneTap: false })) {
       loadGisSdkIfHttp(() => {
         renderGoogleButton(mountElement, themeId);
@@ -439,6 +483,10 @@ export function createGoogleAuthController({ onSignIn, onSignOut, onError } = {}
   }
 
   function promptSignIn() {
+    if (isAndroidNativeApp()) {
+      void triggerNativeAndroidSignIn();
+      return true;
+    }
     if (!ensureInitialized({ promptOneTap: false })) return false;
     try {
       getGisApi()?.prompt();
@@ -449,6 +497,9 @@ export function createGoogleAuthController({ onSignIn, onSignOut, onError } = {}
   }
 
   function signOut() {
+    if (isAndroidNativeApp()) {
+      notifyAndroidSignOut();
+    }
     const gis = getGisApi();
     if (gis && typeof gis.disableAutoSelect === 'function') {
       try {

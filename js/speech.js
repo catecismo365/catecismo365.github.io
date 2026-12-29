@@ -11,8 +11,26 @@
  *    "(Cf. ...)" e etapas externas (orações/reflexões/anotações pessoais)
  */
 
+import {
+  ANDROID_NATIVE_VOICE_URI,
+  isAndroidNativeApp,
+  speakWithAndroidNativeTts,
+  stopAndroidNativeTts,
+} from './android-bridge.js';
+
 export const AI_VITS_URI_PREFIX = 'ia-vits:';
 export const DEFAULT_NEURAL_VOICE_URI = 'ia-vits:pt_BR-faber-medium';
+
+const ANDROID_NATIVE_VOICE_DESCRIPTOR = Object.freeze({
+  voiceURI: ANDROID_NATIVE_VOICE_URI,
+  name: 'Voz Nativa Android (Português Brasil · Offline)',
+  lang: 'pt-BR',
+  tier: 'enhanced',
+  tierLabel: 'Voz Nativa Android (100% Offline)',
+  score: 94,
+  rateCompensation: 1.0,
+  pitchCompensation: 1.0,
+});
 
 export const VOICE_STYLE_ORDER = Object.freeze(['contemplative', 'natural', 'study']);
 
@@ -128,7 +146,8 @@ export function isBuiltinAiVoiceUri(voiceURI) {
 export function isSpeechSupported() {
   return (
     typeof window !== 'undefined' &&
-    (('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ||
+    (isAndroidNativeApp() ||
+      ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ||
       typeof Audio === 'function')
   );
 }
@@ -196,7 +215,8 @@ export function rankPortugueseVoices(voices) {
 }
 
 export function mergeWithBuiltinNeuralAiVoices(systemRanked = []) {
-  const merged = [...BUILTIN_NEURAL_AI_VOICES, ...systemRanked];
+  const extras = isAndroidNativeApp() ? [ANDROID_NATIVE_VOICE_DESCRIPTOR] : [];
+  const merged = [...BUILTIN_NEURAL_AI_VOICES, ...extras, ...systemRanked];
   merged.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   return merged;
 }
@@ -862,12 +882,43 @@ export function createSpeechController({ onStateChange, onVoicesChange, onFallba
     }, Math.max(60, pauseAfterMs || 240));
   }
 
+  function speakSegmentWithAndroidNativeTts(token, seg) {
+    const started = speakWithAndroidNativeTts(
+      seg.spokenText,
+      { rate: Math.min(1.45, Math.max(0.75, seg.rate || rate)), pitch: 1.0 },
+      {
+        onEnd: () => {
+          if (token !== sessionToken) return;
+          scheduleNextSegment(token, seg.pauseAfterMs);
+        },
+        onError: () => {
+          if (token !== sessionToken) return;
+          stop();
+        },
+      },
+    );
+    if (!started) {
+      stop();
+      if (typeof onFallbackNotice === 'function') {
+        onFallbackNotice('Voz nativa do Android indisponível neste dispositivo.');
+      }
+    }
+  }
+
   function speakSegmentWithSystemVoice(token, seg, rankedVoice) {
+    if (rankedVoice && rankedVoice.voiceURI === ANDROID_NATIVE_VOICE_URI && isAndroidNativeApp()) {
+      speakSegmentWithAndroidNativeTts(token, seg);
+      return;
+    }
     if (
       typeof window === 'undefined' ||
       !window.speechSynthesis ||
       typeof window.SpeechSynthesisUtterance !== 'function'
     ) {
+      if (isAndroidNativeApp()) {
+        speakSegmentWithAndroidNativeTts(token, seg);
+        return;
+      }
       stop();
       if (typeof onFallbackNotice === 'function') {
         onFallbackNotice('Síntese de voz indisponível neste navegador.');
@@ -977,6 +1028,16 @@ export function createSpeechController({ onStateChange, onVoicesChange, onFallba
           typeof window !== 'undefined' &&
           Boolean(window.speechSynthesis) &&
           typeof window.SpeechSynthesisUtterance === 'function';
+        if (isAndroidNativeApp()) {
+          if (typeof onFallbackNotice === 'function') {
+            onFallbackNotice(
+              'Usando a Voz Nativa Offline do Android enquanto a voz IA Neural está sem conexão.',
+            );
+          }
+          notify();
+          speakSegmentWithAndroidNativeTts(token, seg);
+          return;
+        }
         if (hasWebSpeech) {
           if (typeof onFallbackNotice === 'function') {
             onFallbackNotice(
@@ -1005,6 +1066,9 @@ export function createSpeechController({ onStateChange, onVoicesChange, onFallba
     clearStepTimer();
     releaseAudio();
     vitsPrefetchMap.clear();
+    if (isAndroidNativeApp()) {
+      stopAndroidNativeTts();
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
@@ -1065,6 +1129,9 @@ export function createSpeechController({ onStateChange, onVoicesChange, onFallba
     }
     sessionToken += 1;
     releaseAudio();
+    if (isAndroidNativeApp()) {
+      stopAndroidNativeTts();
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
@@ -1108,6 +1175,9 @@ export function createSpeechController({ onStateChange, onVoicesChange, onFallba
     sessionToken += 1;
     clearStepTimer();
     releaseAudio();
+    if (isAndroidNativeApp()) {
+      stopAndroidNativeTts();
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();

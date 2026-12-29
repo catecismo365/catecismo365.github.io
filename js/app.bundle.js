@@ -305,6 +305,219 @@
     __modules['security'] = { getSafeLocalStorage, escapeHtml, stripControlChars, hasForbiddenKeys, isValidGoogleClientId, isSafeGoogleAvatarUrl, isSafeVaticanUrl, isSafeCloudSyncUrl, sha256PureJs, sha256Hex, computeRelativeLuminance, computeContrastRatio, FORBIDDEN_OBJECT_KEYS, EDITORIAL_THEMES };
   })();
 
+  // --- Módulo: js/android-bridge.js ---
+  (function module_android_bridge() {
+    /**
+     * Ponte Segura Web <-> Android Nativo (WebViewCompat.addWebMessageListener)
+     *
+     * Opera EXCLUSIVAMENTE quando o aplicativo roda dentro do APK/AAB oficial
+     * servido por WebViewAssetLoader na origem isolada `https://appassets.androidplatform.net`.
+     * Na web (GitHub Pages) e em `file://`, todas as funções atuam como no-op seguro.
+     */
+
+    const ANDROID_BRIDGE_GLOBAL = 'CatecismoAndroidBridge';
+    const ANDROID_NATIVE_VOICE_URI = 'android-native:pt-BR';
+
+    let bridgeListenerAttached = false;
+    let pendingSignInResolver = null;
+    let pendingSignInTimer = null;
+    let activeTtsCallbacks = null;
+    let activeTtsUtteranceId = '';
+    let utteranceCounter = 0;
+
+    function getNativeBridge() {
+      try {
+        if (typeof window === 'undefined') return null;
+        const bridge = window[ANDROID_BRIDGE_GLOBAL];
+        if (bridge && typeof bridge.postMessage === 'function') {
+          return bridge;
+        }
+      } catch {
+        // Ignora em ambientes restritos
+      }
+      return null;
+    }
+
+    function isAndroidNativeApp() {
+      return Boolean(getNativeBridge());
+    }
+
+    function handleBridgeMessage(event) {
+      let msg;
+      try {
+        const raw = typeof event?.data === 'string' ? event.data : String(event?.data || '');
+        if (!raw || raw.length > 65536) return;
+        msg = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'GOOGLE_SIGN_IN_RESULT') {
+        if (pendingSignInTimer !== null) {
+          clearTimeout(pendingSignInTimer);
+          pendingSignInTimer = null;
+        }
+        const resolve = pendingSignInResolver;
+        pendingSignInResolver = null;
+        if (typeof resolve === 'function') {
+          resolve({
+            ok: Boolean(msg.ok),
+            idToken: typeof msg.idToken === 'string' ? msg.idToken : '',
+            canceled: Boolean(msg.canceled),
+            reason: typeof msg.reason === 'string' ? msg.reason : '',
+          });
+        }
+        return;
+      }
+
+      if (msg.type === 'TTS_EVENT') {
+        if (!activeTtsCallbacks || msg.utteranceId !== activeTtsUtteranceId) return;
+        const cbs = activeTtsCallbacks;
+        if (msg.event === 'start') {
+          if (typeof cbs.onStart === 'function') cbs.onStart();
+        } else if (msg.event === 'end') {
+          activeTtsCallbacks = null;
+          activeTtsUtteranceId = '';
+          if (typeof cbs.onEnd === 'function') cbs.onEnd();
+        } else if (msg.event === 'error') {
+          activeTtsCallbacks = null;
+          activeTtsUtteranceId = '';
+          if (typeof cbs.onError === 'function') {
+            cbs.onError(typeof msg.reason === 'string' ? msg.reason : 'Erro na voz nativa Android.');
+          }
+        }
+      }
+    }
+
+    function ensureBridgeListener() {
+      const bridge = getNativeBridge();
+      if (!bridge || bridgeListenerAttached) return Boolean(bridge);
+      try {
+        if (typeof bridge.addEventListener === 'function') {
+          bridge.addEventListener('message', handleBridgeMessage);
+        } else {
+          bridge.onmessage = handleBridgeMessage;
+        }
+        bridgeListenerAttached = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function postAndroidCommand(payload) {
+      const bridge = getNativeBridge();
+      if (!bridge) return false;
+      ensureBridgeListener();
+      try {
+        bridge.postMessage(JSON.stringify(payload));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function requestAndroidGoogleSignIn(clientId) {
+      if (!isAndroidNativeApp()) {
+        return Promise.resolve({ ok: false, canceled: false, reason: 'Fora do aplicativo Android.' });
+      }
+      ensureBridgeListener();
+
+      if (pendingSignInResolver) {
+        const prev = pendingSignInResolver;
+        pendingSignInResolver = null;
+        if (pendingSignInTimer !== null) {
+          clearTimeout(pendingSignInTimer);
+          pendingSignInTimer = null;
+        }
+        prev({ ok: false, canceled: true, reason: 'Nova tentativa de login iniciada.' });
+      }
+
+      return new Promise((resolve) => {
+        pendingSignInResolver = resolve;
+        pendingSignInTimer = setTimeout(() => {
+          pendingSignInTimer = null;
+          const r = pendingSignInResolver;
+          pendingSignInResolver = null;
+          if (typeof r === 'function') {
+            r({ ok: false, canceled: false, reason: 'Tempo esgotado ao aguardar o Google no Android.' });
+          }
+        }, 60000);
+
+        const sent = postAndroidCommand({
+          type: 'GOOGLE_SIGN_IN',
+          clientId: String(clientId || ''),
+        });
+        if (!sent) {
+          clearTimeout(pendingSignInTimer);
+          pendingSignInTimer = null;
+          pendingSignInResolver = null;
+          resolve({ ok: false, canceled: false, reason: 'Não foi possível acionar o login nativo Android.' });
+        }
+      });
+    }
+
+    function notifyAndroidSignOut() {
+      return postAndroidCommand({ type: 'GOOGLE_SIGN_OUT' });
+    }
+
+    function speakWithAndroidNativeTts(text, { rate = 1.0, pitch = 1.0 } = {}, callbacks = {}) {
+      if (!isAndroidNativeApp()) return false;
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return false;
+      ensureBridgeListener();
+
+      utteranceCounter += 1;
+      const utteranceId = `c365-tts-${Date.now()}-${utteranceCounter}`;
+      activeTtsUtteranceId = utteranceId;
+      activeTtsCallbacks = callbacks;
+
+      const sent = postAndroidCommand({
+        type: 'TTS_SPEAK',
+        utteranceId,
+        text: cleanText.slice(0, 3800),
+        rate: Math.min(1.5, Math.max(0.7, Number(rate) || 1.0)),
+        pitch: Math.min(1.2, Math.max(0.85, Number(pitch) || 1.0)),
+      });
+      if (!sent) {
+        activeTtsUtteranceId = '';
+        activeTtsCallbacks = null;
+      }
+      return sent;
+    }
+
+    function stopAndroidNativeTts() {
+      activeTtsUtteranceId = '';
+      activeTtsCallbacks = null;
+      return postAndroidCommand({ type: 'TTS_STOP' });
+    }
+
+    function syncAndroidSystemBars(themeId) {
+      return postAndroidCommand({
+        type: 'SET_THEME',
+        theme: String(themeId || 'catechism'),
+      });
+    }
+
+    function triggerAndroidHaptic() {
+      return postAndroidCommand({ type: 'HAPTIC_TICK' });
+    }
+
+    function resetAndroidBridgeForTests() {
+      bridgeListenerAttached = false;
+      if (pendingSignInTimer !== null) {
+        clearTimeout(pendingSignInTimer);
+        pendingSignInTimer = null;
+      }
+      pendingSignInResolver = null;
+      activeTtsCallbacks = null;
+      activeTtsUtteranceId = '';
+    }
+
+    __modules['android-bridge'] = { isAndroidNativeApp, postAndroidCommand, requestAndroidGoogleSignIn, notifyAndroidSignOut, speakWithAndroidNativeTts, stopAndroidNativeTts, syncAndroidSystemBars, triggerAndroidHaptic, resetAndroidBridgeForTests, ANDROID_NATIVE_VOICE_URI };
+  })();
+
   // --- Módulo: js/icons.js ---
   (function module_icons() {
     /**
@@ -390,6 +603,7 @@
      */
 
     const { getSafeLocalStorage, isSafeGoogleAvatarUrl, isValidGoogleClientId, stripControlChars } = __modules['security'];
+    const { isAndroidNativeApp, notifyAndroidSignOut, requestAndroidGoogleSignIn } = __modules['android-bridge'];
 
     const AUTH_SESSION_STORAGE_KEY = 'catecismo365_google_session_v2';
     const LOCAL_CLIENT_ID_STORAGE_KEY = 'catecismo365_local_google_client_id_v1';
@@ -750,8 +964,28 @@
         }
       }
 
+      async function triggerNativeAndroidSignIn() {
+        const { clientId } = resolveActiveGoogleClientId();
+        if (!clientId) {
+          if (typeof onError === 'function') {
+            onError('Google Client ID não configurado em config.js.');
+          }
+          return false;
+        }
+        const result = await requestAndroidGoogleSignIn(clientId);
+        if (result.ok && result.idToken) {
+          await handleCredential({ credential: result.idToken });
+          return true;
+        }
+        if (!result.canceled && typeof onError === 'function') {
+          onError(result.reason || 'Não foi possível entrar com a Conta Google no Android.');
+        }
+        return false;
+      }
+
       function ensureInitialized({ promptOneTap = false } = {}) {
         if (!isHttpOriginProtocol()) return false;
+        if (isAndroidNativeApp()) return true;
         const { clientId } = resolveActiveGoogleClientId();
         const gis = getGisApi();
         if (!clientId) return false;
@@ -794,6 +1028,25 @@
         if (!mountElement || !isHttpOriginProtocol()) return false;
         const { clientId } = resolveActiveGoogleClientId();
         if (!clientId) return false;
+        if (isAndroidNativeApp()) {
+          mountElement.innerHTML = `
+            <button type="button" class="google-trigger-btn" data-native-android-google-btn>
+              <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11A12 12 0 0 0 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.26a7.2 7.2 0 0 1 0-4.52V6.63H1.29a12 12 0 0 0 0 10.74l3.99-3.11z"/>
+                <path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.63l3.99 3.11c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span>Continuar com Conta Google</span>
+            </button>
+          `;
+          mountElement
+            .querySelector('[data-native-android-google-btn]')
+            ?.addEventListener('click', () => {
+              void triggerNativeAndroidSignIn();
+            });
+          return true;
+        }
         if (!ensureInitialized({ promptOneTap: false })) {
           loadGisSdkIfHttp(() => {
             renderGoogleButton(mountElement, themeId);
@@ -819,6 +1072,10 @@
       }
 
       function promptSignIn() {
+        if (isAndroidNativeApp()) {
+          void triggerNativeAndroidSignIn();
+          return true;
+        }
         if (!ensureInitialized({ promptOneTap: false })) return false;
         try {
           getGisApi()?.prompt();
@@ -829,6 +1086,9 @@
       }
 
       function signOut() {
+        if (isAndroidNativeApp()) {
+          notifyAndroidSignOut();
+        }
         const gis = getGisApi();
         if (gis && typeof gis.disableAutoSelect === 'function') {
           try {
@@ -1854,8 +2114,21 @@
      *    "(Cf. ...)" e etapas externas (orações/reflexões/anotações pessoais)
      */
 
+    const { ANDROID_NATIVE_VOICE_URI, isAndroidNativeApp, speakWithAndroidNativeTts, stopAndroidNativeTts } = __modules['android-bridge'];
+
     const AI_VITS_URI_PREFIX = 'ia-vits:';
     const DEFAULT_NEURAL_VOICE_URI = 'ia-vits:pt_BR-faber-medium';
+
+    const ANDROID_NATIVE_VOICE_DESCRIPTOR = Object.freeze({
+      voiceURI: ANDROID_NATIVE_VOICE_URI,
+      name: 'Voz Nativa Android (Português Brasil · Offline)',
+      lang: 'pt-BR',
+      tier: 'enhanced',
+      tierLabel: 'Voz Nativa Android (100% Offline)',
+      score: 94,
+      rateCompensation: 1.0,
+      pitchCompensation: 1.0,
+    });
 
     const VOICE_STYLE_ORDER = Object.freeze(['contemplative', 'natural', 'study']);
 
@@ -1971,7 +2244,8 @@
     function isSpeechSupported() {
       return (
         typeof window !== 'undefined' &&
-        (('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ||
+        (isAndroidNativeApp() ||
+          ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ||
           typeof Audio === 'function')
       );
     }
@@ -2039,7 +2313,8 @@
     }
 
     function mergeWithBuiltinNeuralAiVoices(systemRanked = []) {
-      const merged = [...BUILTIN_NEURAL_AI_VOICES, ...systemRanked];
+      const extras = isAndroidNativeApp() ? [ANDROID_NATIVE_VOICE_DESCRIPTOR] : [];
+      const merged = [...BUILTIN_NEURAL_AI_VOICES, ...extras, ...systemRanked];
       merged.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
       return merged;
     }
@@ -2705,12 +2980,43 @@
         }, Math.max(60, pauseAfterMs || 240));
       }
 
+      function speakSegmentWithAndroidNativeTts(token, seg) {
+        const started = speakWithAndroidNativeTts(
+          seg.spokenText,
+          { rate: Math.min(1.45, Math.max(0.75, seg.rate || rate)), pitch: 1.0 },
+          {
+            onEnd: () => {
+              if (token !== sessionToken) return;
+              scheduleNextSegment(token, seg.pauseAfterMs);
+            },
+            onError: () => {
+              if (token !== sessionToken) return;
+              stop();
+            },
+          },
+        );
+        if (!started) {
+          stop();
+          if (typeof onFallbackNotice === 'function') {
+            onFallbackNotice('Voz nativa do Android indisponível neste dispositivo.');
+          }
+        }
+      }
+
       function speakSegmentWithSystemVoice(token, seg, rankedVoice) {
+        if (rankedVoice && rankedVoice.voiceURI === ANDROID_NATIVE_VOICE_URI && isAndroidNativeApp()) {
+          speakSegmentWithAndroidNativeTts(token, seg);
+          return;
+        }
         if (
           typeof window === 'undefined' ||
           !window.speechSynthesis ||
           typeof window.SpeechSynthesisUtterance !== 'function'
         ) {
+          if (isAndroidNativeApp()) {
+            speakSegmentWithAndroidNativeTts(token, seg);
+            return;
+          }
           stop();
           if (typeof onFallbackNotice === 'function') {
             onFallbackNotice('Síntese de voz indisponível neste navegador.');
@@ -2820,6 +3126,16 @@
               typeof window !== 'undefined' &&
               Boolean(window.speechSynthesis) &&
               typeof window.SpeechSynthesisUtterance === 'function';
+            if (isAndroidNativeApp()) {
+              if (typeof onFallbackNotice === 'function') {
+                onFallbackNotice(
+                  'Usando a Voz Nativa Offline do Android enquanto a voz IA Neural está sem conexão.',
+                );
+              }
+              notify();
+              speakSegmentWithAndroidNativeTts(token, seg);
+              return;
+            }
             if (hasWebSpeech) {
               if (typeof onFallbackNotice === 'function') {
                 onFallbackNotice(
@@ -2848,6 +3164,9 @@
         clearStepTimer();
         releaseAudio();
         vitsPrefetchMap.clear();
+        if (isAndroidNativeApp()) {
+          stopAndroidNativeTts();
+        }
         if (typeof window !== 'undefined' && window.speechSynthesis) {
           try {
             window.speechSynthesis.cancel();
@@ -2908,6 +3227,9 @@
         }
         sessionToken += 1;
         releaseAudio();
+        if (isAndroidNativeApp()) {
+          stopAndroidNativeTts();
+        }
         if (typeof window !== 'undefined' && window.speechSynthesis) {
           try {
             window.speechSynthesis.cancel();
@@ -2951,6 +3273,9 @@
         sessionToken += 1;
         clearStepTimer();
         releaseAudio();
+        if (isAndroidNativeApp()) {
+          stopAndroidNativeTts();
+        }
         if (typeof window !== 'undefined' && window.speechSynthesis) {
           try {
             window.speechSynthesis.cancel();
@@ -3323,6 +3648,7 @@
      */
 
     const { EDITORIAL_THEMES, escapeHtml, isSafeGoogleAvatarUrl, isSafeVaticanUrl } = __modules['security'];
+    const { syncAndroidSystemBars, triggerAndroidHaptic } = __modules['android-bridge'];
     const { renderIcon } = __modules['icons'];
     const { createGoogleAuthController, loadStoredSessionUser, resolveActiveGoogleClientId, saveLocalGoogleClientId } = __modules['auth'];
     const { FONT_SCALE_STEPS, MONTH_BUCKETS, calculateStreaks, clearProfileState, createDefaultState, getLocalDateKey, getMonthBucketForDay, hasAnyUserProgress, loadState, mergeStates, resolveCurrentReadingDay, resolveTargetDayForSession, saveState } = __modules['storage'];
@@ -3579,6 +3905,7 @@
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', palette.themeColor);
+      syncAndroidSystemBars(palette.id);
 
       document.querySelectorAll('[data-quick-theme]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.quickTheme === palette.id));
@@ -4918,6 +5245,7 @@
 
       state.completedDays[key] = getLocalDateKey();
       persistCurrentState();
+      triggerAndroidHaptic();
 
       const afterMetrics = computeProgressMetrics();
       const newlyUnlocked = afterMetrics.gamification.unlockedAchievements.filter(
@@ -5275,6 +5603,12 @@
     function registerServiceWorker() {
       if (
         typeof window !== 'undefined' &&
+        String(window.location?.hostname || '') === 'appassets.androidplatform.net'
+      ) {
+        return;
+      }
+      if (
+        typeof window !== 'undefined' &&
         /^https?:$/i.test(String(window.location?.protocol || '')) &&
         typeof navigator !== 'undefined' &&
         'serviceWorker' in navigator
@@ -5350,6 +5684,25 @@
       });
 
       bindEvents();
+      if (typeof window !== 'undefined') {
+        window.__catecismoHandleBack = () => {
+          const gamifyModal = document.getElementById('gamification-modal');
+          if (gamifyModal && !gamifyModal.hidden) {
+            closeGamificationModal();
+            return true;
+          }
+          const accModal = document.getElementById('account-modal');
+          if (accModal && !accModal.hidden) {
+            closeAccountModal();
+            return true;
+          }
+          if (activeView !== 'daily') {
+            switchView('daily');
+            return true;
+          }
+          return false;
+        };
+      }
       activeDay = resolveInitialDay();
       selectDay(activeDay, { navigateToDaily: true, updateHash: false });
       registerServiceWorker();
