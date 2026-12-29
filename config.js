@@ -20,7 +20,7 @@
     organizationName: 'Catecismo 365 · Plano Oficial de 1 Ano',
     siteTitle: 'Catecismo 365 — Catecismo da Igreja Católica em 1 Ano',
     // Cole aqui o Client ID OAuth 2.0 Web (ex.: '1234567890-abcdef.apps.googleusercontent.com')
-    googleClientId: '',
+    googleClientId: '1027811097352-p73f9tio9bb8f9mo2nl0u1d51k81m05h.apps.googleusercontent.com',
     // Ativa o prompt discreto Google One Tap quando googleClientId estiver preenchido
     enableGoogleOneTap: true,
     // Mantenha vazio ('') no GitHub Pages (hospedagem estática) para evitar requisições 404.
