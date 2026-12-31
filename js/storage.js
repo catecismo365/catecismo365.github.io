@@ -97,6 +97,7 @@ export function createDefaultState(today = new Date()) {
     checkedParagraphs: {},
     lastAccessedDay: 1,
     lastAccessedDate: todayKey,
+    lastDailyWelcomeDate: null,
     planStartDate: null,
     updatedAt: today.toISOString(),
     preferences: {
@@ -112,6 +113,11 @@ export function createDefaultState(today = new Date()) {
       clearLocalOnSignOut: false,
     },
   };
+}
+
+export function shouldShowDailyGamificationWelcome(state, now = new Date()) {
+  if (!state || typeof state !== 'object') return true;
+  return state.lastDailyWelcomeDate !== getLocalDateKey(now);
 }
 
 export function getTodayPlanDay(planStartDate = null, now = new Date()) {
@@ -451,6 +457,10 @@ export function sanitizeState(raw, fallbackDate = new Date()) {
     typeof source.lastAccessedDate === 'string' && ISO_DATE_RE.test(source.lastAccessedDate)
       ? source.lastAccessedDate
       : getLocalDateKey(fallbackDate);
+  const lastDailyWelcomeDate =
+    typeof source.lastDailyWelcomeDate === 'string' && ISO_DATE_RE.test(source.lastDailyWelcomeDate)
+      ? source.lastDailyWelcomeDate
+      : null;
 
   return {
     version: BACKUP_SCHEMA_VERSION,
@@ -460,6 +470,7 @@ export function sanitizeState(raw, fallbackDate = new Date()) {
     checkedParagraphs,
     lastAccessedDay,
     lastAccessedDate,
+    lastDailyWelcomeDate,
     planStartDate,
     updatedAt:
       typeof source.updatedAt === 'string' && !Number.isNaN(Date.parse(source.updatedAt))
@@ -505,6 +516,8 @@ export function mergeStates(currentState, incomingState) {
   }
 
   const extraIsNewer = Date.parse(extra.updatedAt) >= Date.parse(base.updatedAt);
+  const mergedWelcomeDate =
+    [base.lastDailyWelcomeDate, extra.lastDailyWelcomeDate].filter(Boolean).sort().pop() || null;
 
   return sanitizeState({
     ...base,
@@ -512,6 +525,7 @@ export function mergeStates(currentState, incomingState) {
     notes: mergedNotes,
     favorites: mergedFavorites,
     checkedParagraphs: mergedChecked,
+    lastDailyWelcomeDate: mergedWelcomeDate,
     planStartDate: extra.planStartDate ?? base.planStartDate,
     updatedAt: new Date().toISOString(),
     preferences: extraIsNewer

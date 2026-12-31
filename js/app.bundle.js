@@ -1211,6 +1211,7 @@
         checkedParagraphs: {},
         lastAccessedDay: 1,
         lastAccessedDate: todayKey,
+        lastDailyWelcomeDate: null,
         planStartDate: null,
         updatedAt: today.toISOString(),
         preferences: {
@@ -1226,6 +1227,11 @@
           clearLocalOnSignOut: false,
         },
       };
+    }
+
+    function shouldShowDailyGamificationWelcome(state, now = new Date()) {
+      if (!state || typeof state !== 'object') return true;
+      return state.lastDailyWelcomeDate !== getLocalDateKey(now);
     }
 
     function getTodayPlanDay(planStartDate = null, now = new Date()) {
@@ -1565,6 +1571,10 @@
         typeof source.lastAccessedDate === 'string' && ISO_DATE_RE.test(source.lastAccessedDate)
           ? source.lastAccessedDate
           : getLocalDateKey(fallbackDate);
+      const lastDailyWelcomeDate =
+        typeof source.lastDailyWelcomeDate === 'string' && ISO_DATE_RE.test(source.lastDailyWelcomeDate)
+          ? source.lastDailyWelcomeDate
+          : null;
 
       return {
         version: BACKUP_SCHEMA_VERSION,
@@ -1574,6 +1584,7 @@
         checkedParagraphs,
         lastAccessedDay,
         lastAccessedDate,
+        lastDailyWelcomeDate,
         planStartDate,
         updatedAt:
           typeof source.updatedAt === 'string' && !Number.isNaN(Date.parse(source.updatedAt))
@@ -1619,6 +1630,8 @@
       }
 
       const extraIsNewer = Date.parse(extra.updatedAt) >= Date.parse(base.updatedAt);
+      const mergedWelcomeDate =
+        [base.lastDailyWelcomeDate, extra.lastDailyWelcomeDate].filter(Boolean).sort().pop() || null;
 
       return sanitizeState({
         ...base,
@@ -1626,6 +1639,7 @@
         notes: mergedNotes,
         favorites: mergedFavorites,
         checkedParagraphs: mergedChecked,
+        lastDailyWelcomeDate: mergedWelcomeDate,
         planStartDate: extra.planStartDate ?? base.planStartDate,
         updatedAt: new Date().toISOString(),
         preferences: extraIsNewer
@@ -1741,7 +1755,7 @@
       };
     }
 
-    __modules['storage'] = { getMonthBucketForDay, getProfileStorageKey, getLocalDateKey, createDefaultState, getTodayPlanDay, resolveCurrentReadingDay, resolveTargetDayForSession, calculateStreaks, hasAnyUserProgress, sanitizeState, mergeStates, loadState, saveState, clearProfileState, createExportPayload, parseBackupJson, LEGACY_STORAGE_KEY_V1, GUEST_STORAGE_KEY, BACKUP_SCHEMA_VERSION, MAX_BACKUP_BYTES, FONT_SCALE_STEPS, DEFAULT_VOICE_URI, ALLOWED_VOICE_STYLES, MONTH_BUCKETS };
+    __modules['storage'] = { getMonthBucketForDay, getProfileStorageKey, getLocalDateKey, createDefaultState, shouldShowDailyGamificationWelcome, getTodayPlanDay, resolveCurrentReadingDay, resolveTargetDayForSession, calculateStreaks, hasAnyUserProgress, sanitizeState, mergeStates, loadState, saveState, clearProfileState, createExportPayload, parseBackupJson, LEGACY_STORAGE_KEY_V1, GUEST_STORAGE_KEY, BACKUP_SCHEMA_VERSION, MAX_BACKUP_BYTES, FONT_SCALE_STEPS, DEFAULT_VOICE_URI, ALLOWED_VOICE_STYLES, MONTH_BUCKETS };
   })();
 
   // --- Módulo: js/ccc-service.js ---
@@ -3651,7 +3665,7 @@
     const { syncAndroidSystemBars, triggerAndroidHaptic } = __modules['android-bridge'];
     const { renderIcon } = __modules['icons'];
     const { createGoogleAuthController, loadStoredSessionUser, resolveActiveGoogleClientId, saveLocalGoogleClientId } = __modules['auth'];
-    const { FONT_SCALE_STEPS, MONTH_BUCKETS, calculateStreaks, clearProfileState, createDefaultState, getLocalDateKey, getMonthBucketForDay, hasAnyUserProgress, loadState, mergeStates, resolveCurrentReadingDay, resolveTargetDayForSession, saveState } = __modules['storage'];
+    const { FONT_SCALE_STEPS, MONTH_BUCKETS, calculateStreaks, clearProfileState, createDefaultState, getLocalDateKey, getMonthBucketForDay, hasAnyUserProgress, loadState, mergeStates, resolveCurrentReadingDay, resolveTargetDayForSession, saveState, shouldShowDailyGamificationWelcome } = __modules['storage'];
     const { getDayParagraphs, getSubstantiveDayParagraphs, loadOfficialVaticanCorpus, normalizeTextForSearch, searchFullTextCorpus, verifyCorpusSha256Async } = __modules['ccc-service'];
     const { VOICE_STYLE_DESCRIPTIONS, buildSubstantiveCatechismSpeechQueue, createSpeechController, isBuiltinAiVoiceUri } = __modules['speech'];
     const { computeGamificationProfile } = __modules['gamification'];
@@ -3745,6 +3759,7 @@
     let selectedMonthFilter = 'all';
     let noteDebounceTimer = null;
     let toastTimer = null;
+    let pendingInitialOneTap = false;
 
     const speech = createSpeechController({
       onStateChange: renderSpeechControls,
@@ -4296,6 +4311,30 @@
     function closeGamificationModal() {
       const modal = document.getElementById('gamification-modal');
       if (modal) modal.hidden = true;
+      if (pendingInitialOneTap) {
+        pendingInitialOneTap = false;
+        if (!authUser && googleAuth.isHttpOrigin()) {
+          googleAuth.ensureInitialized({ promptOneTap: true });
+        }
+      }
+    }
+
+    function maybeOpenDailyGamificationWelcome() {
+      if (!planData || !corpusData) return false;
+      if (!shouldShowDailyGamificationWelcome(state)) return false;
+      const accModal = document.getElementById('account-modal');
+      if (accModal && !accModal.hidden) return false;
+      const gamifyModal = document.getElementById('gamification-modal');
+      if (gamifyModal && !gamifyModal.hidden) {
+        state.lastDailyWelcomeDate = getLocalDateKey();
+        persistCurrentState();
+        return false;
+      }
+      state.lastDailyWelcomeDate = getLocalDateKey();
+      persistCurrentState();
+      renderGlobalProgressChrome();
+      openGamificationModal({ mode: 'hub' });
+      return true;
     }
 
     function renderGlobalProgressChrome() {
@@ -5563,6 +5602,7 @@
       });
       document.getElementById('btn-confirm-reset')?.addEventListener('click', () => {
         state = createDefaultState();
+        state.lastDailyWelcomeDate = getLocalDateKey();
         persistCurrentState();
         activeDay = resolveCurrentReadingDay(state, authUser);
         applyTypographyAndTheme();
@@ -5582,6 +5622,16 @@
         },
         { passive: true },
       );
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          maybeOpenDailyGamificationWelcome();
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        maybeOpenDailyGamificationWelcome();
+      });
 
       window.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
@@ -5707,8 +5757,10 @@
       selectDay(activeDay, { navigateToDaily: true, updateHash: false });
       registerServiceWorker();
 
-      // Atalho opcional de abertura direta da Central de Ofensiva via hash #ofensiva
-      if (String(window.location?.hash || '').toLowerCase() === '#ofensiva') {
+      // Abre automaticamente a Central de Ofensiva no 1º acesso do usuário em cada dia (ou via #ofensiva)
+      const forceOfensivaHash = String(window.location?.hash || '').toLowerCase() === '#ofensiva';
+      const openedDailyWelcome = maybeOpenDailyGamificationWelcome();
+      if (forceOfensivaHash && !openedDailyWelcome) {
         openGamificationModal({ mode: 'hub' });
       }
 
@@ -5719,7 +5771,13 @@
 
       if (!authUser && googleAuth.isHttpOrigin()) {
         setTimeout(() => {
-          googleAuth.ensureInitialized({ promptOneTap: true });
+          const gamifyModal = document.getElementById('gamification-modal');
+          if (gamifyModal && !gamifyModal.hidden) {
+            pendingInitialOneTap = true;
+            googleAuth.ensureInitialized({ promptOneTap: false });
+          } else {
+            googleAuth.ensureInitialized({ promptOneTap: true });
+          }
         }, 300);
       }
     }

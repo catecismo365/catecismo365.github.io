@@ -42,6 +42,7 @@ import {
   resolveCurrentReadingDay,
   resolveTargetDayForSession,
   saveState,
+  shouldShowDailyGamificationWelcome,
 } from './storage.js';
 import {
   getDayParagraphs,
@@ -148,6 +149,7 @@ let overviewMode = 'grid';
 let selectedMonthFilter = 'all';
 let noteDebounceTimer = null;
 let toastTimer = null;
+let pendingInitialOneTap = false;
 
 const speech = createSpeechController({
   onStateChange: renderSpeechControls,
@@ -699,6 +701,30 @@ function openGamificationModal({ mode = 'hub', completedDay = null, newlyUnlocke
 function closeGamificationModal() {
   const modal = document.getElementById('gamification-modal');
   if (modal) modal.hidden = true;
+  if (pendingInitialOneTap) {
+    pendingInitialOneTap = false;
+    if (!authUser && googleAuth.isHttpOrigin()) {
+      googleAuth.ensureInitialized({ promptOneTap: true });
+    }
+  }
+}
+
+function maybeOpenDailyGamificationWelcome() {
+  if (!planData || !corpusData) return false;
+  if (!shouldShowDailyGamificationWelcome(state)) return false;
+  const accModal = document.getElementById('account-modal');
+  if (accModal && !accModal.hidden) return false;
+  const gamifyModal = document.getElementById('gamification-modal');
+  if (gamifyModal && !gamifyModal.hidden) {
+    state.lastDailyWelcomeDate = getLocalDateKey();
+    persistCurrentState();
+    return false;
+  }
+  state.lastDailyWelcomeDate = getLocalDateKey();
+  persistCurrentState();
+  renderGlobalProgressChrome();
+  openGamificationModal({ mode: 'hub' });
+  return true;
 }
 
 function renderGlobalProgressChrome() {
@@ -1966,6 +1992,7 @@ function bindEvents() {
   });
   document.getElementById('btn-confirm-reset')?.addEventListener('click', () => {
     state = createDefaultState();
+    state.lastDailyWelcomeDate = getLocalDateKey();
     persistCurrentState();
     activeDay = resolveCurrentReadingDay(state, authUser);
     applyTypographyAndTheme();
@@ -1985,6 +2012,16 @@ function bindEvents() {
     },
     { passive: true },
   );
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      maybeOpenDailyGamificationWelcome();
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    maybeOpenDailyGamificationWelcome();
+  });
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -2110,8 +2147,10 @@ async function bootstrap() {
   selectDay(activeDay, { navigateToDaily: true, updateHash: false });
   registerServiceWorker();
 
-  // Atalho opcional de abertura direta da Central de Ofensiva via hash #ofensiva
-  if (String(window.location?.hash || '').toLowerCase() === '#ofensiva') {
+  // Abre automaticamente a Central de Ofensiva no 1º acesso do usuário em cada dia (ou via #ofensiva)
+  const forceOfensivaHash = String(window.location?.hash || '').toLowerCase() === '#ofensiva';
+  const openedDailyWelcome = maybeOpenDailyGamificationWelcome();
+  if (forceOfensivaHash && !openedDailyWelcome) {
     openGamificationModal({ mode: 'hub' });
   }
 
@@ -2122,7 +2161,13 @@ async function bootstrap() {
 
   if (!authUser && googleAuth.isHttpOrigin()) {
     setTimeout(() => {
-      googleAuth.ensureInitialized({ promptOneTap: true });
+      const gamifyModal = document.getElementById('gamification-modal');
+      if (gamifyModal && !gamifyModal.hidden) {
+        pendingInitialOneTap = true;
+        googleAuth.ensureInitialized({ promptOneTap: false });
+      } else {
+        googleAuth.ensureInitialized({ promptOneTap: true });
+      }
     }, 300);
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catecismo365-pwa-v10';
+const CACHE_NAME = 'catecismo365-pwa-v11';
 
 const STATIC_ASSETS = [
   './',

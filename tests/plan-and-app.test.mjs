@@ -44,6 +44,7 @@ import {
   resolveCurrentReadingDay,
   sanitizeState,
   saveState,
+  shouldShowDailyGamificationWelcome,
 } from '../js/storage.js';
 import {
   getDayParagraphs,
@@ -675,6 +676,19 @@ test('8. Simulação completa de navegador em file:///.../index.html (Edge com f
   assert.equal(elementsById.get('speech-tier-badge').textContent, 'IA Neural HD (Offline após 1º uso)');
   assert.equal(elementsById.get('corpus-status-pill').textContent, 'Texto Oficial da Santa Sé');
 
+  // No 1º acesso do dia, a janela "Ofensiva Diária, Níveis & Conquistas" deve abrir automaticamente
+  assert.equal(
+    elementsById.get('gamification-modal').hidden,
+    false,
+    '1º acesso do dia deve abrir automaticamente o modal de Ofensiva Diária, Níveis & Conquistas',
+  );
+  assert.ok(
+    elementsById.get('gamification-modal-content').innerHTML.includes('Ofensiva Diária, Níveis'),
+  );
+  // Fecha o modal inicial via handler de voltar antes de prosseguir com a leitura
+  assert.equal(sandbox.window.__catecismoHandleBack(), true);
+  assert.equal(elementsById.get('gamification-modal').hidden, true);
+
   // Conclui o Dia 1 e confirma abertura do modal de celebração de ofensiva + medalha Primeira Chama
   elementsById.get('btn-complete-day').click();
   assert.equal(elementsById.get('gamification-modal').hidden, false, 'Concluir dia deve abrir modal de celebração');
@@ -914,6 +928,19 @@ test('12. Gamificação Catequética: Ofensiva com tolerância, 8 Níveis & XP, 
   assert.equal(unlockedIds.has('pontifical-docs'), true);
   assert.equal(unlockedIds.has('scribe'), true);
   assert.equal(unlockedIds.has('crown-365'), false);
+
+  // Valida exibição automática do modal de Ofensiva apenas no 1º acesso de cada dia
+  const dailyMem = createMemoryStorage();
+  const dec31 = new Date(2026, 11, 31);
+  const jan01 = new Date(2027, 0, 1);
+  const firstVisitState = loadState(null, dailyMem);
+  assert.equal(shouldShowDailyGamificationWelcome(firstVisitState, dec31), true);
+
+  firstVisitState.lastDailyWelcomeDate = '2026-12-31';
+  saveState(firstVisitState, null, dailyMem);
+  const secondVisitSameDay = loadState(null, dailyMem);
+  assert.equal(shouldShowDailyGamificationWelcome(secondVisitSameDay, dec31), false);
+  assert.equal(shouldShowDailyGamificationWelcome(secondVisitSameDay, jan01), true);
 });
 
 test('13. Ponte Segura Android Nativo (WebMessageListener): Login Credential Manager, TTS Offline, Tema e Haptic', async () => {
